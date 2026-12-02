@@ -28,3 +28,4 @@ How to read them:
 | `runs/2026-11-15-research/REPORT.md` | mistif:research vs base and Anthropic's deep-research skill on 18 held-out questions: ties on accuracy, fewer dead links, half to 40% of the cost |
 | `runs/2026-11-15-research-v2/REPORT.md` | mistif:research deep mode v2 on 4 fresh in-depth questions: 88% vs deep-research 89% (1.0.39: 73%), 2 dead links vs 14, at $0.44 vs $0.30 per run |
 | `runs/2026-11-20-research-opus/REPORT.md` | mistif:research on Opus with foreground helpers: 99% vs deep-research 96%; the issue log and the fallbacks it ruled out; a generic research outline at 71% |
+| `runs/2026-11-27-lean-fanout/REPORT.md` | lean-agents when subagents are invited: Sonnet used 60% fewer agents at the same score (79% vs 75%), cheaper and faster; no headless stalls |
