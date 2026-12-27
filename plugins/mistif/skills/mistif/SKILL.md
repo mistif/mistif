@@ -36,6 +36,7 @@ If none fits, say so and carry on without a skill. If two fit, pick the one that
 Size the work before spending on it.
 
 - **Trivial** (one file, one obvious change): just do it. No skill, no plan.
+- **A bug is not trivial by size.** Even a one-line fix loads `mistif:build` (fix mode): a reported symptom often has several causes, and that mode checks the rest of the path against its written rules.
 - **Small** (a few files, clear outcome): build, test, commit.
 - **Large or unclear**: clarify first, then plan, then build in small steps. Do not start building until you can state the outcome in a sentence.
 
