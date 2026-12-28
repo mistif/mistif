@@ -386,6 +386,16 @@ describe('the reworked band', () => {
     expect(text).toContain('"borderStyle":"round"')
   })
 
+  test('a middling pane keeps the band, two facts a row, and still opens settings', async ($, on) => {
+    session(on, limits(40, 20))
+    await start($)
+    const ui = await $.ui.mount({ plugin: 'mistif', surface: 'terminal', component: 'AbovePrompt', props: { ...BAND, bodyColumns: 70 } } as never)
+    const text = JSON.stringify(await ui.drawn())
+    for (const word of ['"cost"', '"tokens"', '"context"', '"limits"', 'week 40%', '5h 20%', 'watching', '"width":"50%"']) expect(text).toContain(word)
+    await ui.press({ key: 'settings' })
+    expect(JSON.stringify(await ui.drawn())).toContain('"key":"part-effort"')
+  })
+
   test('the dot: watching before any check, the age after one, red when it failed, grey when off', () => {
     const now = 10 * 60_000
     expect(liveDot(null, true, now).text).toBe('watching')

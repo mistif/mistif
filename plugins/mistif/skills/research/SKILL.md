@@ -42,14 +42,16 @@ Two independent sources for each key claim where they exist; two sites carrying 
 | several facts or a comparison | 3 to 5 details about one thing, A vs B | 5 to 15 searches, inline |
 | broad survey, or depth asked for | a landscape, a deep dive, "give me a rundown" | Deep mode: 20 to 50 searches, 3 helper agents in parallel |
 
-Below deep mode: search with WebSearch and open pages with WebFetch, or with one `web-fetch` agent (`run_in_background: false`) when several pages need reading at once; no other helper agents. Stop when every part of the answer has a checked source, or the budget is spent. Then say what is missing instead of searching on.
+Below deep mode: search with WebSearch and read pages as "Reading a page" below says; no helper agents. Stop when every part of the answer has a checked source, or the budget is spent. Then say what is missing instead of searching on.
 
 ### 3. Search
+
+**Reading a page.** A fetched page lands whole in the conversation and is paid for again on every later turn, so read only the lines you need. With Python and network access, run `python "<this skill's base directory>/scripts/find_in_pages.py" -e "<term>" -e "<term>" <url> <url> ...` (`python3` if `python` is not found): it downloads each page and prints only the passages that match, word for word, each with the heading it sits under (the version or section). Pass every URL and every term you need in one call; the passages it prints are the quotes for your ledger, and a term that matches nothing on a page that opened is evidence of absence you can report. Use WebFetch only for a page it could not read (blocked, a PDF, text drawn by script) or one you must read as a whole, and a `web-fetch` agent only when there is no shell.
 
 - Start with short, broad queries, then narrow with the exact names, figures and dates you found.
 - Go to the source: the official page, the paper, the filing, the changelog, the statute, the dataset. News, blogs, aggregators and SEO pages are leads to the primary source, not the source.
 - A chain ("find X, then a fact about X"): confirm X before searching the fact.
-- Open the page (WebFetch) for every fact you will report. A search snippet is a lead, not evidence.
+- Open the page for every fact you will report. A search snippet is a lead, not evidence.
 - Note each page's date. For things that change, prefer the latest authoritative statement; for things that happened, prefer the original record.
 - When sources disagree, keep both and find out why (different dates, definitions or rounding).
 - Search in the subject's own language or country when that is where the record lives.

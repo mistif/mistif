@@ -295,7 +295,9 @@ export async function hudAbovePrompt($: any, e: any, next: any) {
   const room = typeof e.props.maxRows === 'number' ? e.props.maxRows : 12
   // How wide the band can be: narrow panes get two columns a row, very narrow ones the plain lines.
   const columns = typeof e.props.bodyColumns === 'number' ? e.props.bodyColumns : 120
-  const narrow = columns < 90
+  // Under 48 columns even two facts a row get cut off, so only then the boxed list.
+  const narrow = columns < 48
+  const compact = !narrow && columns < 90
 
   // No Svg on this surface (a terminal) or little room: a plain line, so nothing breaks there.
   if (!Svg || room < 7) {
@@ -338,6 +340,55 @@ export async function hudAbovePrompt($: any, e: any, next: any) {
           {line('context', `${ctx}%${nCompacted ? ` · compacted ${nCompacted}x` : ''}`)}
           {line('limits', [week ? `week ${Math.round(week.percentUsed)}%` : '', five ? `5h ${Math.round(five.percentUsed)}%` : ''].filter(Boolean).join(' · ') || 'no data', hot ? EMBER : VIOLET)}
           <Text color={dot.color}>{`● ${dot.text}`}</Text>
+          {adviceText ? (
+            <Box flexDirection="column" marginTop={1}>
+              <Text color={EMBER} bold>Handoff recommended</Text>
+              <Text dimColor>{adviceText}</Text>
+              <Box flexDirection="row" gap={1} flexWrap="wrap">
+                <Button key="handoff-here" label="Hand off here" variant="primary" onPress={() => handOffHere($)} />
+                <Button key="handoff-not-now" label="Not now" plain dimColor hover={{ scope: 'hud-not-now', color: EMBER }} onPress={() => snoozeHandoff($)} />
+              </Box>
+            </Box>
+          ) : null}
+        </Box>
+        {below}
+      </Box>
+    )
+  }
+
+  if (compact && !settingsOpen) {
+    // A middling pane (a sidebar or side panel is open): the same band as the wide one, two facts a row.
+    const fact = (key: string, label: string, value: string, note: string, color?: string) => (
+      <Box key={key} flexDirection="column" width="50%" flexShrink={0}>
+        <Text dimColor>{label}</Text>
+        <Text size="heading" weight="bold" color={color}>{value}</Text>
+        {note ? <Text dimColor>{note}</Text> : null}
+      </Box>
+    )
+    return (
+      <Box flexDirection="column">
+        <Box key="hud" flexDirection="column" paddingX={2} paddingY={1} overflow="hidden" borderStyle="round" borderColor={hot || adviceText ? EMBER_EDGE : EDGE} backgroundColor={hot ? EMBER_BG : undefined}>
+          <Box flexDirection="row" alignItems="center" gap={1} flexWrap="wrap">
+            {LEAN_LEVELS.map(l => (
+              <Button key={`level-${l}`} label={l} {...(l === level ? { variant: 'primary' as const } : { plain: true as const, dimColor: true })} hover={{ scope: `hud-level-${l}`, color: VIOLET }} onPress={() => setLean($, l)} />
+            ))}
+            <Box flexGrow={1} />
+            <Text color={VIOLET} bold>{`effort ${effortWord || 'auto'}${autoOn ? '' : ' (auto off)'}`}</Text>
+            <Button key="settings" hover={{ scope: 'hud-settings', color: VIOLET }} label="⚙︎" plain dimColor onPress={async () => { await loadCfg($); settingsCard = null; settingsOpen = true; $.ui.invalidate('ui.render') }} />
+          </Box>
+          <Box flexDirection="row" paddingTop={1}>
+            {fact('cost', 'cost', usd(total), turnWord)}
+            {fact('context', 'context', `${ctx}%`, nCompacted ? `compacted ${nCompacted}x` : cacheLeftText)}
+          </Box>
+          <Box flexDirection="row" paddingTop={1}>
+            {fact('tokens', 'tokens', tokens ? big(tokens) : '–', `agent ${span(busy)}`)}
+            {fact('limits', 'limits', week ? `week ${Math.round(week.percentUsed)}%` : 'no limit data', five ? `5h ${Math.round(five.percentUsed)}%` : '', warm(week?.percentUsed) ? EMBER : VIOLET)}
+          </Box>
+          <Box flexDirection="row" gap={1} paddingTop={1}>
+            <Text color={dot.color}>●</Text>
+            <Text dimColor>{dot.text}</Text>
+            {hot ? <Text color={EMBER} bold>✦ running hot</Text> : null}
+          </Box>
           {adviceText ? (
             <Box flexDirection="column" marginTop={1}>
               <Text color={EMBER} bold>Handoff recommended</Text>
